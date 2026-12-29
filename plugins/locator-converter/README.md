@@ -18,13 +18,15 @@ Skills for building converters between test locator languages.
   [corpus](skills/build/references/corpus.md).
 - Platform appendices: [iOS (WDA, class chain, NSPredicate)](skills/build/references/platform-ios-wda.md),
   [Android (UiAutomator2, UiSelector)](skills/build/references/platform-android-uiautomator2.md).
+- One report contract (statuses, codes, flags, exit codes, `convert()`), shared by three released converters, in
+  [outcomes](skills/build/references/outcomes.md).
 - A plan template with empty slots: [templates/PLAN.md](skills/build/templates/PLAN.md).
 
 Examples are in Node. The method should fit other selector or query DSLs; only locator languages were tested.
 
 ## Test
 
-[tests/past-mistakes.md](tests/past-mistakes.md) replays fifteen real mistakes from the two source projects; each
+[tests/past-mistakes.md](tests/past-mistakes.md) replays twenty real mistakes from the source projects; each
 must map to an item of the skill.
 
 ## Install

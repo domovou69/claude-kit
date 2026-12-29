@@ -1,6 +1,6 @@
 # Replay test: past mistakes
 
-Fifteen real mistakes from the two converters this skill was distilled from
+Twenty real mistakes from the converters this skill was distilled from
 ([xpath-to-class-chain](https://github.com/domovou69/xpath-to-class-chain), "CC";
 [xpath-to-uiselector](https://github.com/domovou69/xpath-to-uiselector), "US"). The test: a project that follows the
 skill must have hit each of them earlier, or not at all. Every row names the skill item that would have caught it.
@@ -23,5 +23,10 @@ When the skill changes, replay this table; a row with no matching item is a regr
 | M13 | **WRONG hidden in the score.** Scoring v1 gave WRONG 0 credit, so models tied the converter on R while writing 4–43 wrong chains | The headline number did not show the main risk | CC #14, scoring v2 in #55 | Rule 4; [scoring](../skills/build/references/scoring.md) verdict table and "Comparing with something else" |
 | M14 | **Rescoring.** A follow-up re-scored stored runs to reshape one table (15 % of a usage window); later, re-scoring published results with v2 was proposed and cancelled | Window spent on polish; risk of articles disagreeing with the repo | CC project notes; CC PLAN Phase 7 "Scoring decisions" | Rules 3 and 5; [scoring](../skills/build/references/scoring.md) "The hard rules" and "Keeping it cheap" |
 | M15 | **Deprecation missed.** The driver README announced that `UiSelector` lookups will be removed; it was noticed after stages 0–5 were built | Risk to the whole project discovered late | US #12 | Stage 0 in [SKILL.md](../skills/build/SKILL.md) and [templates/PLAN.md](../skills/build/templates/PLAN.md); [Android appendix](../skills/build/references/platform-android-uiautomator2.md) "Health first" |
+| M16 | **Constants without a call.** `--write` rewrote XPath constants that no strategy call surrounds, in Java and Python too | Broken suites with no warning in the released 1.0.4 | CC #107 | [scanner](../skills/build/references/scanner.md) "The strategy call around the literal": unknown calls are reported, not written |
+| M17 | **Part of an argument.** `"//a" if x else "//b"`, `By.xpath(x ? '//a' : '//b')`: one string was rewritten, the rest or the strategy stayed XPath, reported as exact | Found in the review of CC #108; the same in US, found by probing it | CC #108; US known issues | [scanner](../skills/build/references/scanner.md) "The string is not the whole argument" |
+| M18 | **A runtime value as a condition.** `[%d]`, `[" + i + "]` became a boolean test, not a position | Reported as exact | CC #108 | [scanner](../skills/build/references/scanner.md) "Runtime values"; [semantics-traps](../skills/build/references/semantics-traps.md) |
+| M19 | **Arguments change places.** `"//*[@text='{}' and @class='{}']".format(a, b)` → `className("{}").text("{}")` | Wrong locator with a warning about something else | US known issues | [scanner](../skills/build/references/scanner.md) "Runtime values"; [outcomes](../skills/build/references/outcomes.md) "Messages" |
+| M20 | **Three report shapes.** Each converter had its own statuses, flags and JSON; `--exact` / `--loose` meant different things | A major release and a stage per tool to unify them | CC #108; US #52; android chain #18, #19 | [outcomes](../skills/build/references/outcomes.md) "The contract"; [templates/PLAN.md](../skills/build/templates/PLAN.md) "Report contract" |
 
-Checked on 2026-10-24: 15 of 15 rows map to a skill item.
+Checked on 2026-10-24: 15 of 15 rows map to a skill item. M16–M20 added on 2026-12-29: 20 of 20.

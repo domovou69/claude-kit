@@ -9,7 +9,7 @@ oracle, the fuzz, the scanner fixtures, a user, or an LLM comparison.
    can explain many cases; fix the cause, not the case.
 2. **Failing regression test first.** Add rows to the unit test file that fail before the fix: one per affected
    form, plus the case that showed it.
-3. **Fix** in the smallest place that removes the cause. If no exact form exists, the fix is a skip with a reason
+3. **Fix** in the smallest place that removes the cause. If no exact form exists, the fix is `unsupported` with a reason
    or a close form with a warning, not a cleverer conversion.
 4. **Oracle:** re-run the affected edge cases on the device, and the fuzz for the affected forms. Re-run the full
    device pass after changes that touch positions, nested predicates or literals.
@@ -22,13 +22,13 @@ oracle, the fuzz, the scanner fixtures, a user, or an LLM comparison.
 // Minimal regression table in a dependency-free test file.
 const cases = [
   // RC-D2: the containment operator also tests the element itself
-  ['//Cell[.//*[@name="x"]]', { status: 'skipped', reason: /also match the element itself/ }],
+  ['//Cell[.//*[@name="x"]]', { status: 'unsupported', reason: /also match the element itself/ }],
   ['//Cell[.//Button[@name="x"]]', { status: 'exact' }],
 ];
 for (const [input, want] of cases) {
   const got = convert(input);
   assert.equal(got.status, want.status, input);
-  if (want.reason) assert.match(got.reason, want.reason, input);
+  if (want.reason) assert.match(got.reason.message, want.reason, input);
 }
 ```
 
