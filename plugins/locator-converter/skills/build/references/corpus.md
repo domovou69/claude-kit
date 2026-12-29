@@ -11,7 +11,7 @@ Two sets of inputs, built for different jobs:
 
 - Generated from the reference: at least one case per reference row, plus literal edge cases (quotes, `\n`, `\`,
   `$`, `%s`, backtick, `]`, non-ASCII, empty).
-- Each case: id, category, source locator, expected class (exact / close / skip), expected target locator or skip
+- Each case: id, category, source locator, expected class (exact / close / unsupported), expected target locator or skip
   reason, the reference rows it cites.
 - A check script fails when a reference row has no case, a case cites an unknown row, ids repeat, an expected
   target does not parse, a close case has no warning or a skip has no reason. Run it in CI.

@@ -17,7 +17,7 @@ On yellow or red: 2–3 alternatives and the user's decision before stage 1.
 
 ## Rules (from the locator-converter:build skill)
 
-1. Never a silent wrong locator: exact, close with a warning, or skip with a reason.
+1. Never a silent wrong locator: exact, close with a warning, unsupported with a reason, or ignored (not for this tool).
 2. Oracle before converter: every rule proven on the real engine before it is implemented.
 3. Scoring weights and denominators fixed below, before the first measurement.
 4. WRONG reported as a separate headline number.
@@ -41,14 +41,16 @@ Driver settings: <defaults only / list>. Settings that change lookup results: <l
 
 - Source forms in scope: <list>. Out of scope: <list, e.g. web XPaths, other platform>.
 - Client languages for the scanner, by corpus frequency: <list with shares>.
-- Strategy calls: <rewrite strategy and string / leave untouched and report>.
-- Modes: `--exact` <yes/no>, default, `--loose` <yes/no, only on request>.
+- Strategy calls: <rewrite strategy and string / leave untouched and report as `blocked`>.
+- Report contract: <copy of `contract/` from xpath-to-android-class-chain at commit …, or why not>. By default only `exact` is
+  written, `--loose` adds `close`. Flags of this tool only: <none / list>.
+- Library: `convert()` returns the same status, codes and fields as the report.
 
 ## Outcome classes
 
 | Form | Target | Class | Decided by | Date |
 | --- | --- | --- | --- | --- |
-| <form> | <target or —> | <exact / close / skip> | <oracle case id, user> | <date> |
+| <form> | <target or —> | <exact / close / unsupported> | <oracle case id, user> | <date> |
 
 ## Scoring (fixed before the first measurement)
 
@@ -84,9 +86,9 @@ One branch and one PR per stage, into main (or on purpose a long-lived branch); 
 | 2 | Reference and edge cases | todo | | |
 | 3 | Oracle (no converter yet) | todo | | |
 | 4 | Real-world corpus | todo | | |
-| 5 | Converter | todo | | |
+| 5 | Converter: `convert()` on the contract | todo | | |
 | 6 | Fix loop: fuzz, mutants, matrix screens | todo | | |
-| 7 | Scanner and CLI | todo | | |
+| 7 | Scanner and CLI: contract cases in the tests, `--write` probes on temporary files | todo | | |
 | 8 | Report and release | todo | | |
 
 ## Progress

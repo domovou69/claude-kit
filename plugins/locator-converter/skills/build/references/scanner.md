@@ -12,8 +12,8 @@ results back. Most users meet the converter through the scanner, so its mistakes
   literal when writing back. `\"` inside a JSON or Java string must not close the value.
 - Keep dynamic parts as they are: `%s` / `%d`, `{0}` / `{name}`, `${x}`, `$x`, concatenation. Convert only when the
   pieces join into one literal value, and warn when a runtime value could break the target syntax (a quote, a
-  trailing backslash).
-- Platform detection: skip locators of the other platform (other platform's type names, `ios:` / `android:` keys).
+  trailing backslash). See "Runtime values" below.
+- Platform detection: `ignored`, `other-platform` for locators of the other platform (other platform's type names, `ios:` / `android:` keys).
   Mixed web and mobile repositories are the user's call; say so in the README rather than guess.
 
 ## The strategy call around the literal
@@ -24,7 +24,7 @@ string in `AppiumBy.xpath("…")`, `(By.XPATH, '…')` and `@…FindBy(xpath = "
 Two safe options; pick one per call kind and test it:
 
 1. **Rewrite the strategy and the string together** where the call is recognized.
-2. **Leave the string untouched** and report it as `skipped_<source>_strategy` with the marker found.
+2. **Leave the string untouched** and report the record with `blocked` (`call-not-supported`) and the marker found.
 
 ```js
 // Per-language markers that must end right before the opening quote (they may sit on an earlier line).
@@ -44,17 +44,48 @@ function strategyBefore(text, quoteIndex) {
 - Verify each marker against the client library sources, not from memory.
 - Bare strings with a framework convention (`$('…')`, a `{ ios: '…' }` map) may convert; data files and unknown
   calls are reported with the suggested target, not written.
-- Known limit worth stating: a locator in a variable that is passed to an XPath call elsewhere is still rewritten.
+- Know which element the call uses: a form that is right for the first element only is exact in `findElement` and
+  close in `findElements` or an unknown call ([outcomes](outcomes.md)).
+
+### The string is not the whole argument
+
+"A strategy call right before the quote" is not enough. A released converter wrote each row to the file:
+
+| Source | What went wrong | Rule |
+| --- | --- | --- |
+| `(By.XPATH, "//a" if x else "//b")`, `"//a" or other`, `"//a" \|\| other`, `"//a" ?? other` | The call and the first string are rewritten, the other value stays XPath | Read on to the `,` or the bracket that ends the argument; anything but a format call → `blocked`, `call-not-supported` |
+| `By.xpath(String.format("//a[@b='%s']", v) + "/c")` | An XPath tail is added to the new locator | More text after the format call → `unreadable-string` |
+| `By.xpath(x ? '//a' : '//b')`, `By.xpath(custom \|\| '//a')`, `{ xpath: x ? '//a' : '//b' }` in JS/TS | No marker right before the quote, so the string is taken for a bare selector and gets a prefix; the strategy stays XPath | Before a bare string gets a prefix, look outward through the brackets for an XPath call |
+| `const X = '//a'` … `By.xpath(X)`, in another file too | The constant gets the prefix, the call stays XPath | A first pass over all files collects the names that are passed to an XPath call or joined with a path; such constants are `blocked`, `no-call` |
+| `const BASE = '//a'` … `` `${BASE}//b` `` | A prefix in the middle of a joined locator | The same pass |
+
+A statement can go on after the argument without changing it: Ruby `find_element :xpath, '//a' if visible`.
+
+### Runtime values
+
+| Source | What went wrong | Rule |
+| --- | --- | --- |
+| `"//a[" + i + "]"`, `"//a[%d]"`, `` `//a[${cond}]` `` | A value as a **whole condition** was converted as a boolean test; it is a position when it is a number | `unsupported`: the text does not say which one it is |
+| `"//*[@text='{}' and @class='{}']".format(a, b)` | The target puts the class first, so `a` and `b` change places | Compare the order of `%s` / `{}` before and after; a change, or a step written twice, → `blocked`, `string-not-writable` |
 
 ## Writing
 
-- Preview (diff) by default; `--write` only on request and only for folders.
+- Preview by default; `--write` only on request, for a file or a folder. Flags, exit codes and the `--json` report are
+  in [outcomes](outcomes.md) "The contract".
 - Atomic write (temporary file + rename, keep the file mode); exit code 2 and an `errors` list when a file cannot
-  be read or written.
-- `--json` report with every locator: file, line, status, output, warning or reason.
-- Unknown flags are rejected; a single file path either works or gives a clear message.
+  be read or written. Do not follow links out of the folder; leave a file that is not valid UTF-8 alone.
+- Read the new string back with the same literal reader before writing it; when it differs, `string-not-writable`.
+- Unknown flags are rejected.
 
 ## Fixtures
+
+- Run the shared `contract/cases.json` through the scanner in the tests, not by hand.
+- Test the scanner by what it **writes**: run `--write` on temporary files and compare the whole file. Records can agree
+  with the contract while the file is broken.
+- When a scanner bug is fixed, probe every sibling converter with the same input the same day. Bugs travelled with copied
+  code, and the fix did not.
+- After a rewrite of the scanner, run the whole corpus through the old and the new version and compare the files byte for
+  byte.
 
 Keep a few real test files (permissive licenses, recorded in the corpus sources) as scanner contexts, one per
 language, with literals inside each strategy call kind. Assert per file: how many literals found, how many inside

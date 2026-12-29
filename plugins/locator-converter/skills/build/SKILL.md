@@ -10,16 +10,16 @@ A locator converter reads locators written in a **source language** (usually XPa
 order** on the pinned platform. The hard part is not the parser; it is proving that the output is right on the
 real engine, and saying "no" when it cannot be right.
 
-The method below came from two converters built end to end (XPath → iOS class chain, XPath → Android
-`UiSelector`). It fits other selector or query DSLs too, but only locator languages were tested.
+The method below came from three converters built end to end (XPath → iOS class chain, Android `UiSelector`,
+Android class chain). It fits other selector or query DSLs too, but only locator languages were tested.
 
 ## The five rules
 
 These are the only hard rules. Everything else in this skill is a recommendation; adapt it to the project.
 
-1. **Never a silent wrong locator.** Every input ends as exactly one of: *exact* (converted, same elements and
-   order), *close* (converted, with a warning that says what can differ, and listed in the report), or *skip*
-   (left as it was, with a reason). When unsure, skip. See [outcomes](references/outcomes.md).
+1. **Never a silent wrong locator.** Every input ends as exactly one of: *exact* (same elements and order), *close*
+   (a warning says what can differ), *unsupported* (no locator, with a reason) or *ignored* (not a locator for this
+   tool). When unsure, *unsupported*. See [outcomes](references/outcomes.md).
 2. **Oracle before converter.** Every rule the converter will use is proven on the real engine (device,
    simulator or emulator) with a hand-written expected output **before** the converter implements it. Source
    reading and transcribed re-implementations are hypotheses; the device decides. See [oracle](references/oracle.md).
@@ -38,11 +38,11 @@ each stage is one branch and one PR (see [fix loop](references/fix-loop.md) for 
 | # | Stage | Output | Reference |
 | --- | --- | --- | --- |
 | 0 | Health check of the target | Is the target language deprecated or about to be? Verdict first in the plan | [templates/PLAN.md](templates/PLAN.md) |
-| 1 | Plan and pins | Versions of every component, default settings, scoring weights (rule 3), outcome classes | [scoring](references/scoring.md) |
+| 1 | Plan and pins | Versions of every component, default settings, scoring weights (rule 3), outcome classes, the report contract | [scoring](references/scoring.md) |
 | 2 | Reference and edge cases | One row per engine fact (source file, line, pinned tag); at least one edge case per row with the expected target locator | [semantics traps](references/semantics-traps.md), [corpus](references/corpus.md) |
 | 3 | Oracle | Test app + runner on the real engine; every edge case confirmed or corrected, no converter yet (rule 2) | [oracle](references/oracle.md) |
 | 4 | Real-world corpus | Locators mined from real projects, anonymized, pinned; can run in parallel with 2–3 | [corpus](references/corpus.md) |
-| 5 | Converter | Parser to an AST, a whitelist of supported forms, exact/close/skip per input (rule 1) | [outcomes](references/outcomes.md) |
+| 5 | Converter | Parser to an AST, a whitelist of supported forms, one status per input (rule 1), `convert()` on the contract | [outcomes](references/outcomes.md) |
 | 6 | Fix loop | Every defect: failing test → fix → oracle → score row; fuzz and mutants on the corpus | [fix loop](references/fix-loop.md) |
 | 7 | Scanner | Finds locator literals in test code, respects the strategy call around them, rewrites both | [scanner](references/scanner.md) |
 | 8 | Report and release | Scores with WRONG as a headline (rule 4), limits, versions checked; published numbers frozen (rule 5) | [scoring](references/scoring.md) |
@@ -59,8 +59,9 @@ before stage 2; treat every fact there as a hypothesis to re-check on your pinne
   When the two disagree, the device wins and the reference row is corrected.
 - Build the converter on an AST with an explicit whitelist. String and regex rewriting caused most of the defects
   in the first converter (operator precedence, literals, unknown syntax passed through as success).
-- Keep the converter strict by default. Wider forms (case-insensitive matching, a looser structure) go behind an
-  explicit opt-in flag, each with a warning.
+- Write only `exact` by default; `close` needs the explicit `--loose`. Wider forms (case-insensitive matching, a looser
+  structure) are `close`, each with a warning.
+- Copy the report contract (`contract/`) before the scanner is written, and run its cases in the tests.
 - Timed runs: AC power, low-power mode off, display kept awake (`caffeinate` on macOS), host state recorded.
 - Long runs: in the background, resumable (`--resume`), results written after every item, a progress check every
   5–10 minutes.

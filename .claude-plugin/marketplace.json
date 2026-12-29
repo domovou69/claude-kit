@@ -14,7 +14,7 @@
     {
       "name": "locator-converter",
       "source": "./plugins/locator-converter",
-      "description": "Skill build: plan, build and audit a converter between test locator languages (XPath to class chain, UiSelector, …) with a device oracle, exact/close/skip outcomes and fixed scoring"
+      "description": "Skill build: plan, build and audit a converter between test locator languages (XPath to class chain, UiSelector, …) with a device oracle, one report contract and fixed scoring"
     },
     {
       "name": "mobile-test-runs",

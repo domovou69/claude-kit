@@ -32,7 +32,9 @@ For each item: read the target engine's source at the pinned tag, write the expe
 | **Root element** | `//*` matches the application root in XPath; the target's `**/*` never does. A path starting at the root type matched nothing when rewritten as a descendant step | Root cases on the trap screen |
 | **Depth limits** | Snapshots stop at a fixed depth (50 on one engine, 70 on another); below it both sides find nothing | One target past the limit; document, do not convert differently |
 | **Operator precedence** | Joining predicates as `A OR B AND C` instead of `(A OR B) AND C` | AST, or parenthesize every predicate with `OR` |
-| **Predicate order** | `//X[2][@a="v"]` is not `//X[@a="v"][2]` | Skip a position that precedes a condition |
+| **Predicate order** | `//X[2][@a="v"]` is not `//X[@a="v"][2]` | `unsupported` for a position that precedes a condition |
+| **Position with several parents** | `//X[n]` counts inside each parent and can find several elements; the iOS chain `**/X[n]` counts over all matches and finds one. 1.0.4 gave it without a warning | A screen with two parents; close, with the difference in the warning |
+| **First element vs list** | `//A//B` → `childSelector`: the first element is right, `findElements` returns one B per A | Run each form as a first-element and as a list lookup; return `findElement` with `close` |
 | **Optimizations that widen** | Rules that dropped container steps or moved a `visible` test changed the matched set | No rewrite that is not proven equal; remove such rules |
 
 ## Syntax and literals
@@ -45,6 +47,9 @@ For each item: read the target engine's source at the pinned tag, write the expe
 | **Unknown attributes** | An attribute the target engine does not know raised an exception at runtime | Whitelist attribute aliases from the engine source |
 | **Literal escaping** | A raw newline broke the predicate parser; `\` was not doubled; Android `UiSelector` literals unescape only `\"`; a `$` inside a literal ended a `$…$` block | Edge cases with `"`, `'`, `\`, `\n`, `$`, backtick, `]`, `%s`, non-ASCII, empty |
 | **Text that looks like code inside a value** | A value `'contains(@a,"b")'` was rewritten as if it were a function | Quote-aware rewriting, or an AST |
+| **The dot test** | `[.="OK"]` was copied into an NSPredicate as `.="OK"` and reported as exact | `.` as a value goes through the same whitelist as attributes |
+| **A runtime value as a condition** | `[%d]`, `[" + i + "]`, `[${cond}]` is a position when the value is a number and a test otherwise | `unsupported` ([scanner](scanner.md) "Runtime values") |
+| **Order of format arguments** | A target with a fixed order (class first) or a step written twice shifts `%s` / `{}` | Compare the order before and after ([scanner](scanner.md)) |
 | **Host-language quoting** | `\"` inside a JSON or Java string closed the value early | Unescape the host literal first, convert, re-escape for the host |
 
 ## Environment
